@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي الـ 100 سؤال حب جريء ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #ff2a6d; --secondary: #ff758c; --card-bg: rgba(255, 255, 255, 0.08); }
+        * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { margin: 0; background: linear-gradient(135deg, #0f0c29, #302b63, #24243e); color: #fff; min-height: 100vh; padding: 20px; }
+        .container { max-width: 720px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 30px; }
+        header h1 { font-size: 2.1rem; margin-bottom: 5px; background: linear-gradient(to right, #ff758c, #ff7eb3); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .card { background: var(--card-bg); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 20px; padding: 25px; margin-bottom: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        input[type="text"], textarea { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: #fff; font-size: 1rem; margin-top: 10px; outline: none; }
+        input[type="text"]:focus, textarea:focus { border-color: var(--primary); }
+        .btn { background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white; border: none; padding: 12px 22px; border-radius: 12px; font-size: 0.95rem; font-weight: bold; cursor: pointer; margin-top: 15px; }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-outline { background: transparent; border: 1px solid rgba(255,255,255,0.3); margin-right: 8px; }
+        .progress-bar { width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 10px; margin: 15px 0; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--primary); width: 1%; transition: width 0.3s; }
+        .question-text { font-size: 1.3rem; font-weight: 700; margin: 15px 0; line-height: 1.6; }
+        .participants-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+        .user-badge { background: rgba(255, 42, 109, 0.2); border: 1px solid var(--primary); padding: 8px 18px; border-radius: 50px; cursor: pointer; font-weight: 600; }
+        .user-badge:hover { background: var(--primary); }
+        .answer-item { border-bottom: 1px solid rgba(255,255,255,0.1); padding: 12px 0; }
+        .answer-item strong { color: #ff7eb3; display: block; margin-bottom: 4px; }
+        .answer-text { white-space: pre-wrap; word-break: break-word; }
+        .status-msg { font-size: 0.9rem; color: #ccc; margin-top: 10px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>❤️ تحدي الـ 100 سؤال حب جريء</h1>
+        <p>جاوب بصراحة، واحفظ إجاباتك لتظهر للجميع في الأسفل!</p>
+    </header>
+
+    <div id="start-screen" class="card">
+        <h3>ابدأ التحدي الآن</h3>
+        <label>اكتب اسمك أو لقبك ليظهر في قائمة المشاركين:</label>
+        <input type="text" id="username-input" placeholder="مثال: محمد، سارة، أمير...">
+        <button type="button" class="btn" id="start-btn">ابدأ الأسئلة 🚀</button>
+    </div>
+
+    <div id="quiz-screen" class="card hidden">
+        <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: #ccc;">
+            <span>المشارك: <strong id="display-name" style="color:#fff;"></strong></span>
+            <span>السؤال <span id="q-number">1</span> من 100</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+        <div class="question-text" id="question-text"></div>
+        <textarea id="answer-input" rows="3" placeholder="اكتب إجابتك هنا بكل صراحة..."></textarea>
+        <div>
+            <button type="button" class="btn" id="next-btn">السؤال التالي ⬅️</button>
+            <button type="button" class="btn btn-outline" id="skip-btn">تخطي السؤال</button>
+            <button type="button" class="btn btn-outline" id="finish-btn" style="border-color: #4caf50; color: #81c784;">إنهاء ونشر إجاباتي ✔️</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>👥 قائمة المشاركين (اضغط على الاسم لقراءة إجاباته)</h3>
+        <input type="text" id="search-input" placeholder="🔍 ابحث عن اسم مشارك (مثلاً: محمد)...">
+        <div id="loading-status" class="status-msg">جاري تحميل المشاركين...</div>
+        <div class="participants-grid" id="participants-list"></div>
+    </div>
+
+    <div id="results-viewer" class="card hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <h3 id="viewer-title" style="margin:0; color:#ff7eb3;"></h3>
+            <div>
+                <button type="button" class="btn btn-outline" id="share-btn" style="margin:0; padding: 5px 12px; border-color: #ff7eb3; color: #ff7eb3;">مشاركة الإجابات 📋</button>
+                <button type="button" class="btn btn-outline" id="close-btn" style="margin:0; padding: 5px 12px;">إغلاق ✖</button>
+            </div>
+        </div>
+        <div id="viewer-content" style="margin-top: 15px; max-height: 500px; overflow-y: auto;"></div>
+    </div>
+</div>
+
+<script>
+const FIREBASE_DB_URL = "https://love-quiz-100-default-rtdb.firebaseio.com";
+
+const rawQuestions = `
+ما هو أكثر شيء يجذبك في الشخص من النظرة الأولى؟|
+هل تؤمن بالحب من أول نظرة، أم أنها مجرد إشاعة؟|
+كم كان عمرك عندما عشت أول قصة حب حقيقية؟|
+ما هي أغرب طريقة تعرفت بها على شخص أعجبك؟|
+هل سبق واعترفت بحبك لشخص وتم رفضك؟|
+ما هو الشيء الذي يجعلك تقع في الحب بسرعة؟|
+هل تفضل الشخص الخجول أم الجريء في بداية العلاقة؟|
+ما هي أكثر جملة رومانسية سمعتها ولم تنسها أبداً؟|
+هل سبق وأعجبت بصديق مقرب لك؟|
+ما هو التصرف الذي يطفئ إعجابك بأي شخص فوراً؟|
+هل تراقب حسابات الشخص الذي تحبه بصمت؟|
+ما هي أغنيتك المفضلة التي تذكرك بشخص معين؟|
+هل تجرؤ على الاعتراف بحبك الآن لشخص معين؟ ومن هو (اذكر أول حرف)؟|
+ما هو أكثر موقف محرج تعرضت له أمام من تحب؟|
+هل تفضل الحب العلني أم الحب السري بعيداً عن أعين الناس؟|
+ما هو الشيء الذي تلاحظه في صوت أو ضحكة من تحب؟|
+هل سبق وكتبت رسالة حب ولم ترسلها؟|
+من برأيك يبادر بالاعتراف بالحب أولاً: الرجل أم المرأة؟|
+ما هو أكبر تنازل قدمته في بداية علاقة عاطفية؟|
+هل سبق وأحببت شخصاً من طرف واحد؟ وكم استمر ذلك؟|
+ما هو الموعد الغرامي المثالي بالنسبة لك؟|
+هل تهتم بالمظهر الخارجي أم بالشخصية أكثر عند الإعجاب؟|
+ما هو أكثر شيء يثير فضولك في الطرف الآخر؟|
+هل سبق وتظاهرت بعدم الاهتمام وأنت في قمة اشتياقك؟|
+ما هي الصفة التي تتمنى أن تكون في شريك حياتك المستقبلي؟|
+ما هي نسبة غيرتك على من تحب من 100%؟|
+هل سبق وفتشت هاتف شريكك بدافع الغيرة أو الشك؟|
+ما هو أكثر موقف جعلك تشعر بالغيرة القاتلة؟|
+هل تخفي أسراراً عن الشخص الذي تحبه؟|
+ما هو الشيء الذي لا يمكن أن تسامح فيه شريكك أبداً؟|
+هل تغار من أصدقاء شريكك المقربين؟|
+إذا اكتشفت أن شريكك يكذب عليك كذبة بيضاء، كيف تتصرف؟|
+هل سبق وبكيت بسبب شخص تحبه؟|
+ما هو أكبر سر عاطفي لم تخبر به أحداً من قبل؟|
+هل تقبل أن تكون لديك كلمة سر هواتف وحسابات مشتركة مع شريكك؟|
+ماذا تفعل إذا رأيت شخصاً يغازل شريكك أمامك؟|
+هل سبق وندمت على منح ثقتك لشخص أحببته؟|
+ما هو أكثر شيء يخيفك في العلاقات العاطفية؟|
+هل تعتقد أن الغيرة دليل حب أم دليل عدم ثقة؟|
+هل سبق وتجسست على محادثات شخص تحبه؟|
+ما هو التصرف الذي يثير جنونك من شريكك؟|
+هل يمكنك البقاء صديقاً لحبيبك السابق؟|
+ما هي أكثر كذبة قلتها لشريكك لتتجنب مشكلة؟|
+هل سبق وأحببت شخصين في نفس الوقت؟|
+ماذا تفعل إذا شعرت أن شريكك بدأ يمل منك؟|
+هل تراقب آخر ظهور لمن تحب؟|
+ما هو الشيء الذي تفعله عندما تغضب من شريكك؟|
+هل سبق واختبرت حب شريكك لك بطريقة غير مباشرة؟|
+ما هي أخطر غلطة ارتكبتها في حق شخص أحبك؟|
+هل تفضل معرفة الحقيقة المؤلمة أم العيش في وهم جميل؟|
+لو خيروك بين حبيبك وبين مبلغ مالي ضخم يغير حياتك، ماذا تختار؟|
+لو عاد بك الزمن، هل ستختار نفس الشخص الذي أحببته؟|
+ماذا تفعل لو اكتشفت أن أقرب أصدقائك يحب نفس الشخص الذي تحبه؟|
+هل أنت مستعد لترك بلدك أو مدينتك من أجل من تحب؟|
+لو خيروك بين شخص يحبك بجنون وشخص تحبه أنت بجنون، من تختار؟|
+هل تقبل الزواج من شخص ترفضه عائلتك تماماً؟|
+ماذا تفعل لو التقيت بحبيبك السابق صدفة في مكان عام؟|
+هل سبق وتمنيت أن تعود علاقة قديمة انتهت؟|
+لو طلب منك شريكك حذف جميع أصدقائك من الجنس الآخر، هل توافق؟|
+ما هو أكثر شيء مجنون مستعد لفعله لإثبات حبك؟|
+هل تفضل العيش في كوخ بسيط مع من تحب، أم في قصر مع شخص لا تحبه؟|
+لو خيروك بين فقدان ذكرياتك مع من تحب أو الاستمرار في الألم، ماذا تختار؟|
+هل تقبل الارتباط بشخص لديه ماضٍ عاطفي معقد؟|
+ماذا تفعل لو علمت أن شريكك يخونك في الخفاء؟|
+هل سبق وقارنت شريكك الحالي بشخص من الماضي؟|
+لو أتيحت لك فرصة قراءة أفكار شريكك ليوم واحد، هل تفعلها؟|
+هل تعترف بخطئك وتعتذر أولاً أم تنتظر الطرف الآخر؟|
+ما هو الشيء الذي لو فعله شريكك ستنهي العلاقة في نفس الثانية؟|
+هل تفضل العلاقة عن بُعد إذا كان الحب حقيقياً؟|
+لو طلب منك شريكك ترك عملك أو دراستك، ما هو رد فعلك؟|
+هل سبق واستخدمت الحظر (Block) كوسيلة للانتقام أو الهروب؟|
+ماذا تفعل لو اكتشفت أن شريكك يخفي عنك مرضاً أو مشكلة كبيرة؟|
+هل تؤمن بأن الحب يتغلب على الفوارق المادية والاجتماعية؟|
+لو كنت تستطيع تغيير صفة واحدة في شريكك، ماذا ستكون؟|
+هل سبق وشعرت بالندم بعد انتهاء علاقة وقلت ليتني صبرت؟|
+ما هو تعريفك الخاص للحب في ثلاث كلمات فقط؟|
+هل يموت الحب بسبب الإهمال أم بسبب الخيانة أسرع؟|
+ما هي أصعب لحظة في الفراق برأيك؟|
+كم تحتاج من الوقت لتنسى شخصاً أحببته بصدق؟|
+هل تتابع أخبار حبيبك السابق بعد الفراق؟|
+ما هو الشيء الذي تحتفظ به كذكرى من شخص رحل عن حياتك؟|
+هل تؤمن بوجود توأم الروح؟|
+ما هي أكبر علامة تدل على أن الحب قد انتهى بين الطرفين؟|
+هل يمكن أن يتحول الحب الكبير إلى كراهية كبيرة؟|
+ما هو أكثر شيء تفتقده عندما تكون وحيداً بدون شريك؟|
+هل تعتقد أن الزواج يقتل الحب أم يزيده قوة؟|
+ما هي النصيحة الذهبية التي تقدمها لشخص مقبل على علاقة حب؟|
+هل سبق وكتبت رسالة وداع لشخص تحبه؟|
+ما هو الشيء الذي تعلمته من أسوأ تجربة عاطفية مررت بها؟|
+هل تفضل أن تكون المحبوب أم المُحِب في العلاقة؟|
+ما هو أكثر شيء يجعلك تشعر بالأمان العاطفي؟|
+هل تعتقد أن الحب الحقيقي يأتي مرة واحدة فقط في العمر؟|
+ما هو الشيء الذي يقتل الرومانسية في العلاقات الحديثة؟|
+هل تندم على الوقت الذي قضيته مع شخص لم يقدرك؟|
+ما هي الأغنية أو القصيدة التي تصف حالتك العاطفية الآن؟|
+هل أنت في حالة حب حالياً؟ (نعم / لا / معقدة)|
+ما هو أكثر شيء تتمنى أن يقوله لك شريكك الآن؟|
+إذا كان الشخص الذي تحبه يقرأ إجاباتك الآن، ماذا تقول له؟|
+هل تشعر بالرضا عن حياتك العاطفية حتى هذه اللحظة؟|
+اكتب رسالة قصيرة وجريئة لشخص لن يقرأها أبداً!
+`;
+
+const questions = rawQuestions.trim().split('|\n').map(q => q.replace('|', '').trim());
+let currentUser = "";
+let currentIndex = 0;
+let userAnswers = [];
+let activeViewedUser = null;
+let allUsersData = [];
+
+const defaultUser = {
+    name: "محمد",
+    answers: [
+        { q: questions[0], a: "العيون وطريقة الكلام الهادئة." },
+        { q: questions[1], a: "أؤمن به جداً، حدث معي مرة واحدة." },
+        { q: questions[25], a: "بصراحة 90% لكن بدون شك." },
+        { q: questions[99], a: "أتمنى لك السعادة دائماً أينما كنت." }
+    ]
+};
+
+function isFirebaseConfigured() {
+    return FIREBASE_DB_URL && FIREBASE_DB_URL.startsWith("https://");
+}
+
+async function fetchParticipants() {
+    const statusEl = document.getElementById('loading-status');
+    statusEl.innerText = "جاري تحميل المشاركين...";
+
+    if (!isFirebaseConfigured()) {
+        try {
+            allUsersData = JSON.parse(localStorage.getItem('loveQuizUsers')) || [defaultUser];
+        } catch (e) {
+            allUsersData = [defaultUser];
+        }
+        statusEl.innerText = "⚠️ وضع التجربة المحلي";
+        renderParticipants();
+        return;
+    }
+
+    try {
+        const res = await fetch(`${FIREBASE_DB_URL}/participants.json`);
+        const data = await res.json();
+        if (data && typeof data === 'object') {
+            allUsersData = Object.values(data).reverse();
+            statusEl.innerText = "";
+        } else {
+            allUsersData = [defaultUser];
+            statusEl.innerText = "لا توجد إجابات منشورة بعد، كن أول المشاركين!";
+        }
+    } catch (e) {
+        allUsersData = [defaultUser];
+        statusEl.innerText = "تعذر الاتصال بقاعدة البيانات حالياً.";
+    }
+    renderParticipants();
+}
+
+function escapeHTML(str) {
+    return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+function renderParticipants(filterText = "") {
+    const list = document.getElementById('participants-list');
+    list.innerHTML = "";
+    allUsersData.forEach((user, idx) => {
+        if (user && user.name && user.name.toLowerCase().includes(filterText.toLowerCase())) {
+            const count = Array.isArray(user.answers) ? user.answers.length : 0;
+            const badge = document.createElement('div');
+            badge.className = 'user-badge';
+            badge.innerText = `${user.name} (${count} إجابة)`;
+            badge.onclick = () => showUserAnswers(idx);
+            list.appendChild(badge);
+        }
+    });
+}
+
+document.getElementById('start-btn').onclick = function() {
+    const nameInput = document.getElementById('username-input').value.trim();
+    if (!nameInput) {
+        alert("يرجى كتابة اسمك أولاً!");
+        return;
+    }
+    currentUser = nameInput;
+    currentIndex = 0;
+    userAnswers = [];
+    document.getElementById('display-name').innerText = currentUser;
+    document.getElementById('start-screen').classList.add('hidden');
+    document.getElementById('quiz-screen').classList.remove('hidden');
+    loadQuestion();
+};
+
+function loadQuestion() {
+    if (currentIndex >= questions.length) {
+        saveAndFinish();
+        return;
+    }
+    document.getElementById('q-number').innerText = currentIndex + 1;
+    document.getElementById('question-text').innerText = questions[currentIndex];
+    document.getElementById('answer-input').value = "";
+    document.getElementById('progress').style.width = ((currentIndex + 1) / questions.length * 100) + "%";
+}
+
+document.getElementById('next-btn').onclick = function() {
+    const ans = document.getElementById('answer-input').value.trim();
+    if (!ans) {
+        alert("اكتب إجابتك أو اضغط على 'تخطي السؤال'");
+        return;
+    }
+    userAnswers.push({ q: questions[currentIndex], a: ans });
+    currentIndex++;
+    loadQuestion();
+};
+
+document.getElementById('skip-btn').onclick = function() {
+    currentIndex++;
+    loadQuestion();
+};
+
+document.getElementById('finish-btn').onclick = function() {
+    if (userAnswers.length === 0) {
+        alert("أجب على سؤال واحد على الأقل قبل النشر!");
+        return;
+    }
+    saveAndFinish();
+};
+
+async function saveAndFinish() {
+    const finishBtn = document.getElementById('finish-btn');
+    finishBtn.disabled = true;
+    finishBtn.innerText = "جاري النشر... ⏳";
+
+    const newEntry = { name: currentUser, answers: userAnswers, createdAt: Date.now() };
+
+    if (isFirebaseConfigured()) {
+        try {
+            const res = await fetch(`${FIREBASE_DB_URL}/participants.json`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(newEntry)
+            });
+            if (!res.ok) throw new Error("Save failed");
+            await fetchParticipants();
+        } catch (e) {
+            alert("حدث خطأ أثناء رفع الإجابات، تأكد من إعدادات قاعدة البيانات.");
+            finishBtn.disabled = false;
+            finishBtn.innerText = "إنهاء ونشر إجاباتي ✔️";
+            return;
+        }
+    } else {
+        allUsersData.unshift(newEntry);
+        try {
+            localStorage.setItem('loveQuizUsers', JSON.stringify(allUsersData));
+        } catch (e) {}
+        renderParticipants();
+    }
+
+    finishBtn.disabled = false;
+    finishBtn.innerText = "إنهاء ونشر إجاباتي ✔️";
+    document.getElementById('quiz-screen').classList.add('hidden');
+    document.getElementById('start-screen').classList.remove('hidden');
+    document.getElementById('username-input').value = "";
+    showUserAnswers(0);
+    alert("تم حفظ ونشر إجاباتك للجميع بنجاح! ❤️");
+}
+
+function showUserAnswers(index) {
+    const user = allUsersData[index];
+    if (!user) return;
+    activeViewedUser = user;
+    document.getElementById('viewer-title').innerText = `إجابات: ${user.name}`;
+    const content = document.getElementById('viewer-content');
+    content.innerHTML = "";
+    (user.answers || []).forEach((item, i) => {
+        content.innerHTML += `<div class="answer-item"><strong>${i + 1}. ${escapeHTML(item.q)}</strong><div class="answer-text">${escapeHTML(item.a)}</div></div>`;
+    });
+    document.getElementById('results-viewer').classList.remove('hidden');
+    document.getElementById('results-viewer').scrollIntoView({ behavior: 'smooth' });
+}
+
+document.getElementById('search-input').onkeyup = function() {
+    renderParticipants(this.value);
+};
+
+document.getElementById('share-btn').onclick = function() {
+    if (!activeViewedUser) return;
+    let text = `❤️ إجابات (${activeViewedUser.name}) في تحدي الـ 100 سؤال حب:\n\n`;
+    (activeViewedUser.answers || []).slice(0, 5).forEach((item, i) => {
+        text += `${i + 1}. ${item.q}\n👈 ${item.a}\n\n`;
+    });
+    navigator.clipboard.writeText(text).then(() => alert("تم نسخ الإجابات! 📋❤️"));
+};
+
+document.getElementById('close-btn').onclick = function() {
+    document.getElementById('results-viewer').classList.add('hidden');
+};
+
+fetchParticipants();
+</script>
+</body>
+</html>
